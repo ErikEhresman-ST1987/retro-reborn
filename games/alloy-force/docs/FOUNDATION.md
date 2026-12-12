@@ -1,5 +1,5 @@
 # Alloy Force — Foundation v0.1
-Status: Proposed; pending owner approval. 2026-12-11.
+Status: Approved by owner. 2026-12-11.
 ## DIRECTION_AND_ENVIRONMENT
 Approved [Goal Box](GOAL_BOX.md). Retro Reborn main, proposed GitHub Pages /retro-reborn/ static deployment and launcher. Phaser 3 Arcade Physics + Vite, exact compatible pinned versions selected at implementation; native Canvas 2D pixel-art generation feeding Phaser textures. Phaser reduces custom camera, collision, tile and input work; native Canvas alone would require those systems. Ten missions are the known destination, not initial build scope. iPhone and iPad Safari/Home Screen, landscape primary, portrait candidate, keyboard secondary. Proposed installable offline play after initial online load; no server/account. iPhone primary touch test, iPad secondary. 
 ## OWNERSHIP_AND_EXTENSION
@@ -13,4 +13,4 @@ Rules tests, production build, deployment SHA and hosted activation separately v
 ## REFERENCES
 Module Library: planning/project-foundation-base.md; planning/ai-project-planning-instructions.md; technology/phaser.md; technology/vite.md; graphics/components/programmatic-pixel-art.md; graphics/components/modular-environments.md; modules/local-json-state/README.md; modules/versioned-offline-build/README.md; verification/github-actions-deployment-verification.md; verification/local-first-pwa-release.md; lessons/browser-game-lifecycle.md. Canonical repository https://github.com/ErikEhresman-ST1987/module-library
 ## APPROVAL
-Pending owner approval. No implementation authorized by this draft.
+Approved by owner 2026-12-11, including AF01 implementation.
