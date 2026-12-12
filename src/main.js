@@ -1,7 +1,7 @@
 const button=document.querySelector('#start');
 const launcher=document.querySelector('#launcher');
 const parent=document.querySelector('#game');
-const status=document.createElement('p');status.setAttribute('role','status');launcher.append(status);
+const status=document.querySelector('#boot-status');status.textContent='Revision 7 — game script ready. Tap to start.';
 button.addEventListener('click',async()=>{
  button.disabled=true;status.textContent='Loading Alloy Force…';
  try{
