@@ -27,11 +27,11 @@ export class Foundry extends Phaser.Scene {
  this.physics.add.overlap(this.hero,this.enemies,()=>this.damage(12));this.physics.add.overlap(this.hero,this.boss,()=>this.damage(18));this.physics.add.overlap(this.hero,this.hostile,(_,s)=>{s.destroy();this.damage(10)});
  this.hazards=[520,1100,1660].map(x=>this.add.rectangle(x,306,48,10,0xe47b39));
  this.marker=this.add.rectangle(1200,275,8,60,0x55dfac);this.pickup=this.add.rectangle(616,193,15,15,0x80f0d4).setVisible(!this.upgrade);
- this.keys=this.input.keyboard.createCursorKeys();this.extra=this.input.keyboard.addKeys('SHIFT,Z,X,C');
- const release=p=>{if(this.held[p.id]==='charge')this.fire(3);delete this.held[p.id]};
+ if(this.upgrade)this.hp=120;this.keys=this.input.keyboard.createCursorKeys();this.extra=this.input.keyboard.addKeys('SHIFT,Z,X,C');
+ const release=p=>{if(this.held[p.id]==='charge'&&this.time.now-(this.chargeStart||0)>=500)this.fire(3);delete this.held[p.id]};
  this.input.on('pointerup',release);this.input.on('pointerupoutside',release);
- for(const [x,y,label,action] of [[42,278,'◀','left'],[112,278,'▶','right'],[595,278,'JUMP','jump'],[510,278,'FIRE','fire'],[595,213,'DASH','dash'],[510,213,'CHG','charge']]){
- const b=this.add.text(x,y,label,{fontSize:'18px',backgroundColor:'#20394d',padding:{x:12,y:14}}).setOrigin(.5).setScrollFactor(0).setDepth(20).setInteractive();b.on('pointerdown',p=>{this.held[p.id]=action});}
+ for(const [x,y,label,action] of [[42,278,'◀','left'],[112,278,'▶','right'],[595,278,'JUMP','jump'],[510,278,'FIRE','fire'],[595,213,'DASH','dash'],[510,213,'CHG','charge'],...(this.won?[[425,278,'PULSE','pulse']]:[])]){
+ const b=this.add.text(x,y,label,{fontSize:'18px',backgroundColor:'#20394d',padding:{x:12,y:14}}).setOrigin(.5).setScrollFactor(0).setDepth(20).setInteractive();b.on('pointerdown',p=>{this.held[p.id]=action;if(action==='charge')this.chargeStart=this.time.now;if(action==='pulse'&&this.won)this.fire(4)});}
  this.game.events.on('blur',()=>{this.held={};this.scene.pause()});this.game.events.on('focus',()=>this.scene.resume());
  this.hud=this.add.text(12,10,'',{fontSize:'15px',backgroundColor:'#142331'}).setScrollFactor(0).setDepth(20);
  this.add.text(630,10,'MENU',{fontSize:'14px',backgroundColor:'#20394d'}).setOrigin(1,0).setScrollFactor(0).setDepth(20).setInteractive().on('pointerdown',()=>location.reload());
@@ -39,14 +39,14 @@ export class Foundry extends Phaser.Scene {
  }
  save(){try{localStorage.setItem(KEY,JSON.stringify({schemaVersion:1,checkpoint:this.checkpoint,upgrade:this.upgrade,won:this.won}));this.saveError=false}catch{this.saveError=true}}
  fire(power=1){if(!this.hero?.active||this.finished)return;const d=this.hero.flipX?-1:1;const s=this.shots.create(this.hero.x+d*25,this.hero.y-5,'shot');s.power=power;s.setScale(power>1?2:1);s.setVelocityX(d*420);s.expires=this.time.now+1800}
- damage(n){if(this.time.now<this.hurtUntil||this.finished)return;this.hurtUntil=this.time.now+900;this.hp-=n;if(this.hp<=0){this.hp=100;this.hero.setPosition(this.checkpoint,250);this.hero.setVelocity(0);this.boss.hp=24;this.hostile.clear(true,true)}}
+ damage(n){if(this.time.now<this.hurtUntil||this.finished)return;this.hurtUntil=this.time.now+900;this.hp-=n;if(this.hp<=0){this.hp=this.upgrade?120:100;this.hero.setPosition(this.checkpoint,250);this.hero.setVelocity(0);this.boss.hp=24;this.hostile.clear(true,true)}}
  finish(){if(this.finished)return;this.finished=true;this.won=true;this.checkpoint=80;this.save();this.boss.destroy();this.add.text(320,150,'FOUNDRY COMPLETE\nThermal Pulse acquired\nTap MENU to replay',{fontSize:'22px',align:'center',backgroundColor:'#142331',padding:{x:15,y:15}}).setOrigin(.5).setScrollFactor(0).setDepth(30);this.hero.setVelocityX(0)}
  update(t){if(this.finished)return;const h=Object.values(this.held),left=this.keys.left.isDown||h.includes('left'),right=this.keys.right.isDown||h.includes('right'),speed=this.extra.SHIFT.isDown||h.includes('dash')?260:150;this.hero.setVelocityX(left?-speed:right?speed:0);if(left||right){this.hero.setFlipX(left);this.hero.play('run',true)}else{this.hero.anims.stop();this.hero.setTexture('hero0')}
  if((this.keys.up.isDown||h.includes('jump'))&&this.hero.body.blocked.down)this.hero.setVelocityY(-340);
  if((this.extra.Z.isDown||h.includes('fire'))&&t>=this.nextShot){this.fire(1);this.nextShot=t+240}if(Phaser.Input.Keyboard.JustUp(this.extra.X))this.fire(3);if(this.won&&Phaser.Input.Keyboard.JustDown(this.extra.C))this.fire(4);
  for(const e of this.enemies.getChildren()){if(e.x<e.home-65)e.setVelocityX(40);if(e.x>e.home+65)e.setVelocityX(-40)}
  for(const s of [...this.shots.getChildren(),...this.hostile.getChildren()])if(t>s.expires)s.destroy();
- if(this.hero.x>1200&&this.checkpoint!==1200){this.checkpoint=1200;this.hp=100;this.save()}
+ if(this.hero.x>1200&&this.checkpoint!==1200){this.checkpoint=1200;this.hp=this.upgrade?120:100;this.save()}
  if(!this.upgrade&&Phaser.Math.Distance.Between(this.hero.x,this.hero.y,616,193)<30){this.upgrade=true;this.pickup.setVisible(false);this.hp=120;this.save()}
  for(const a of this.hazards)if(Math.abs(this.hero.x-a.x)<28&&this.hero.y>275)this.damage(15);
  if(this.hero.x>2000&&t>this.nextBoss){const s=this.hostile.create(this.boss.x-40,this.boss.y,'hostile');s.setVelocityX(-210);s.expires=t+3000;this.nextBoss=t+1100}
